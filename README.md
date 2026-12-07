@@ -48,6 +48,17 @@ Full details in the [CHANGELOG](CHANGELOG.md#040---2026-09-28).
 
 ---
 
+## Featured Presentations
+
+DrogonSec has been presented at:
+
+- **Black Hat Europe 2026** — [Arsenal](https://blackhat.com/europe/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat SecTor 2026** — [Arsenal](https://blackhat.com/sector/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat MEA 2026** — [Speaker page](https://blackhatmea.com/speaker/filipi-pires-1)
+- **OWASP Day Portugal** — [Talk recording](https://www.youtube.com/watch?v=TL7kwMFvWL0)
+
+---
+
 ## Features
 
 | Engine | Description |
