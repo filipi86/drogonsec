@@ -329,7 +329,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.26.6'
+          go-version: '1.26.11'
 
       - name: Install Drogonsec
         run: |

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Go 1.26.11 and `golang.org/x/net` v0.60.0, which fix the `net/http`,
+  `net/textproto`, `crypto/tls` and `crypto/x509` advisories govulncheck
+  reports on Go 1.26.6 (GO-2026-6603 to GO-2026-6859).
+
 ## [0.4.0] - 2026-09-28
 
 Full-depth release for the SCA engine. It read manifests — a handful of
