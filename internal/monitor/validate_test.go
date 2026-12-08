@@ -148,13 +148,49 @@ func TestValidateAPIHostRejectsAnythingOffTheAllowlist(t *testing.T) {
 	}
 }
 
+// stubLookupHost replaces DNS for the duration of a test, so the result does
+// not depend on the resolver of the machine running it: CI runners have been
+// seen resolving api.github.com to 127.0.0.2.
+func stubLookupHost(t *testing.T, fn func(string) ([]string, error)) {
+	t.Helper()
+	orig := lookupHost
+	lookupHost = fn
+	t.Cleanup(func() { lookupHost = orig })
+}
+
 func TestValidateAPIHostAcceptsPlatformHosts(t *testing.T) {
-	// These resolve to public addresses; a DNS failure is tolerated by design,
-	// so this asserts only that the allowlist admits them.
+	stubLookupHost(t, func(string) ([]string, error) {
+		return []string{"140.82.121.4", "2606:4700::1"}, nil
+	})
 	for _, host := range []string{"api.github.com", "gitlab.com"} {
 		if err := ValidateAPIHost(host); err != nil {
 			t.Errorf("ValidateAPIHost(%q) = %v, want nil", host, err)
 		}
+	}
+}
+
+// TestValidateAPIHostRejectsPrivateResolution covers DNS rebinding: an
+// allowlisted name that resolves to an internal address must still be refused.
+func TestValidateAPIHostRejectsPrivateResolution(t *testing.T) {
+	for _, ip := range []string{"127.0.0.2", "10.0.0.5", "169.254.169.254", "::1"} {
+		t.Run(ip, func(t *testing.T) {
+			stubLookupHost(t, func(string) ([]string, error) {
+				return []string{"140.82.121.4", ip}, nil
+			})
+			err := ValidateAPIHost("api.github.com")
+			if err == nil || !strings.Contains(err.Error(), "private IP") {
+				t.Errorf("ValidateAPIHost(api.github.com -> %s) = %v, want a private IP error", ip, err)
+			}
+		})
+	}
+}
+
+func TestValidateAPIHostToleratesDNSFailure(t *testing.T) {
+	stubLookupHost(t, func(host string) ([]string, error) {
+		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+	})
+	if err := ValidateAPIHost("api.github.com"); err != nil {
+		t.Errorf("ValidateAPIHost with DNS down = %v, want nil", err)
 	}
 }
 
