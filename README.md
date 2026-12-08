@@ -13,6 +13,16 @@
 
 <img alt="The DrogonSec banner: the ASCII logo, the engines it runs — SAST, SCA, leaks, git-history and IaC — and the version of the build" src="docs/assets/banner.gif" />
 
+## Featured Presentations
+
+DrogonSec has been presented at:
+
+- **Black Hat Europe 2026** — [Arsenal](https://blackhat.com/europe/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat SecTor 2026** — [Arsenal](https://blackhat.com/sector/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat MEA 2026** — [Speaker page](https://blackhatmea.com/speaker/filipi-pires-1)
+- **OWASP Day Portugal** — [Talk recording](https://www.youtube.com/watch?v=TL7kwMFvWL0)
+
+---
 
 > An open-source, comprehensive security scanner combining SAST, SCA, and secret detection aligned with OWASP Top 10:2025 — created for intelligent remediation.
 
@@ -45,17 +55,6 @@ Full details in the [CHANGELOG](CHANGELOG.md#040---2026-09-28).
 ## Documentation
 
 📖 **Full Documentation:** -->  [Drogonsec Doc](https://cross-intel.com/opensource/drogonsec)
-
----
-
-## Featured Presentations
-
-DrogonSec has been presented at:
-
-- **Black Hat Europe 2026** — [Arsenal](https://blackhat.com/europe/arsenal/schedule/presenters.html#filipi-pires-46329)
-- **Black Hat SecTor 2026** — [Arsenal](https://blackhat.com/sector/arsenal/schedule/presenters.html#filipi-pires-46329)
-- **Black Hat MEA 2026** — [Speaker page](https://blackhatmea.com/speaker/filipi-pires-1)
-- **OWASP Day Portugal** — [Talk recording](https://www.youtube.com/watch?v=TL7kwMFvWL0)
 
 ---
 
@@ -211,7 +210,7 @@ Drogonsec Security Scanner
 ### JSON
 ```json
 {
-  "version": "0.4.0",
+  "version": "0.4.1",
   "stats": { "total_findings": 5, "critical": 1, "high": 3 },
   "sast_findings": [ ... ],
   "sca_findings": [ ... ],

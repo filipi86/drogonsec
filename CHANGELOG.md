@@ -7,11 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
+Security patch: rebuilt on Go 1.26.11. The v0.4.0 binaries and image were built
+on Go 1.26.6, which carries the standard-library advisories below.
+
 ### Security
 
 - Go 1.26.11 and `golang.org/x/net` v0.60.0, which fix the `net/http`,
   `net/textproto`, `crypto/tls` and `crypto/x509` advisories govulncheck
   reports on Go 1.26.6 (GO-2026-6603 to GO-2026-6859).
+
+### Documentation
+
+- README and the documentation overview list DrogonSec's featured
+  presentations: Black Hat Europe, SecTor and MEA 2026, and OWASP Day Portugal.
 
 ## [0.4.0] - 2026-09-28
 
@@ -378,7 +388,8 @@ binary, built for developers and CI/CD pipelines.
 - **CI/CD**: GitHub Actions pipeline with build, test, lint, govulncheck, and a
   self-scan security gate.
 
-[Unreleased]: https://github.com/filipi86/drogonsec/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/filipi86/drogonsec/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/filipi86/drogonsec/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/filipi86/drogonsec/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/filipi86/drogonsec/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/filipi86/drogonsec/compare/v0.1.0...v0.2.0
