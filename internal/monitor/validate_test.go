@@ -148,13 +148,87 @@ func TestValidateAPIHostRejectsAnythingOffTheAllowlist(t *testing.T) {
 	}
 }
 
+// stubLookupHost replaces the package resolver for the duration of the test so
+// ValidateAPIHost never touches real DNS. Hosts missing from answers produce a
+// lookup error. Tests using it must not call t.Parallel.
+func stubLookupHost(t *testing.T, answers map[string][]string) {
+	t.Helper()
+	orig := lookupHost
+	t.Cleanup(func() { lookupHost = orig })
+	lookupHost = func(host string) ([]string, error) {
+		if addrs, ok := answers[host]; ok {
+			return addrs, nil
+		}
+		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
+	}
+}
+
+// TestValidateAPIHostRejectsOffAllowlistWithoutLookup checks that the
+// allowlist is enforced before any DNS query is made.
+func TestValidateAPIHostRejectsOffAllowlistWithoutLookup(t *testing.T) {
+	orig := lookupHost
+	t.Cleanup(func() { lookupHost = orig })
+	lookupHost = func(host string) ([]string, error) {
+		t.Errorf("lookupHost(%q) called for a host off the allowlist", host)
+		return nil, nil
+	}
+	if err := ValidateAPIHost("evil.com"); err == nil {
+		t.Error("ValidateAPIHost(\"evil.com\") accepted a host off the allowlist")
+	}
+}
+
 func TestValidateAPIHostAcceptsPlatformHosts(t *testing.T) {
-	// These resolve to public addresses; a DNS failure is tolerated by design,
-	// so this asserts only that the allowlist admits them.
+	stubLookupHost(t, map[string][]string{
+		"api.github.com": {"140.82.121.6", "2606:50c0:8000::154"},
+		"gitlab.com":     {"172.65.251.78", "2606:4700:90:0:f22e:fbec:5bed:a9b9"},
+	})
 	for _, host := range []string{"api.github.com", "gitlab.com"} {
 		if err := ValidateAPIHost(host); err != nil {
 			t.Errorf("ValidateAPIHost(%q) = %v, want nil", host, err)
 		}
+	}
+}
+
+// TestValidateAPIHostRejectsPrivateResolution is the DNS-rebinding half of
+// the SSRF guard: an allowlisted name that resolves to an internal address
+// must be refused, even if only one of its addresses is internal.
+func TestValidateAPIHostRejectsPrivateResolution(t *testing.T) {
+	tests := []struct {
+		name  string
+		host  string
+		addrs []string
+	}{
+		{"loopback", "api.github.com", []string{"127.0.0.1"}},
+		{"loopback alias", "api.github.com", []string{"127.0.0.2"}},
+		{"rfc1918 10/8", "gitlab.com", []string{"10.0.0.5"}},
+		{"rfc1918 172.16/12", "gitlab.com", []string{"172.20.1.1"}},
+		{"rfc1918 192.168/16", "api.github.com", []string{"192.168.0.10"}},
+		{"instance metadata", "api.github.com", []string{"169.254.169.254"}},
+		{"ipv6 loopback", "gitlab.com", []string{"::1"}},
+		{"ipv6 ula", "gitlab.com", []string{"fd00::1"}},
+		{"ipv6 link-local", "api.github.com", []string{"fe80::1"}},
+		{"one private among public", "api.github.com", []string{"140.82.121.6", "10.1.2.3"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stubLookupHost(t, map[string][]string{tt.host: tt.addrs})
+			err := ValidateAPIHost(tt.host)
+			if err == nil {
+				t.Fatalf("ValidateAPIHost(%q) resolving to %v = nil, want SSRF error", tt.host, tt.addrs)
+			}
+			if !strings.Contains(err.Error(), "SSRF") {
+				t.Errorf("ValidateAPIHost(%q) error = %v, want SSRF protection error", tt.host, err)
+			}
+		})
+	}
+}
+
+// TestValidateAPIHostToleratesDNSFailure documents the by-design behaviour:
+// a failed lookup at startup is not an error, the real request will fail.
+func TestValidateAPIHostToleratesDNSFailure(t *testing.T) {
+	stubLookupHost(t, nil)
+	if err := ValidateAPIHost("api.github.com"); err != nil {
+		t.Errorf("ValidateAPIHost with failing DNS = %v, want nil", err)
 	}
 }
 

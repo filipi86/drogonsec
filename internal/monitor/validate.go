@@ -61,13 +61,18 @@ func APIHostForPlatform(platform string) (string, error) {
 	}
 }
 
+// lookupHost resolves a hostname to its addresses. It is a variable so tests
+// can substitute a deterministic resolver instead of depending on the DNS of
+// the machine running them; production code always uses net.LookupHost.
+var lookupHost = net.LookupHost
+
 // ValidateAPIHost blocks SSRF by verifying the resolved hostname is in the
 // platform allowlist and does not resolve to a private/loopback address.
 func ValidateAPIHost(host string) error {
 	if !allowedAPIHosts[host] {
 		return fmt.Errorf("API host %q is not in the approved platform list", host)
 	}
-	ips, err := net.LookupHost(host)
+	ips, err := lookupHost(host)
 	if err != nil {
 		// DNS failure is acceptable at startup — the actual request will fail.
 		return nil
