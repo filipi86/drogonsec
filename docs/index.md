@@ -11,6 +11,15 @@
 
 <img alt="The DrogonSec banner: the ASCII logo, the engines it runs — SAST, SCA, leaks, git-history and IaC — and the version of the build" src="assets/banner.gif" />
 
+## Featured Presentations
+
+DrogonSec has been presented at:
+
+- **Black Hat Europe 2026** — [Arsenal](https://blackhat.com/europe/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat SecTor 2026** — [Arsenal](https://blackhat.com/sector/arsenal/schedule/presenters.html#filipi-pires-46329)
+- **Black Hat MEA 2026** — [Speaker page](https://blackhatmea.com/speaker/filipi-pires-1)
+- **OWASP Day Portugal** — [Talk recording](https://www.youtube.com/watch?v=TL7kwMFvWL0)
+
 ---
 
 ## What is Drogonsec?
